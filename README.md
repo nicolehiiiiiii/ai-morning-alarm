@@ -30,10 +30,10 @@ ai-morning-alarm/
 ├── vision_ai.py         # [成員B] MediaPipe 動作辨識 + 日常物件尋寶辨識
 ├── line_notifier.py     # [成員C] 圖片上傳與 LINE Bot Flex Message 推播
 ├── requirements.txt     # 共用 Python 套件清單
-├── .gitignore           # 排除機密金鑰 (.env) 與通關暫存照 (wakeup.jpg)
-├── .env.example         # API 金鑰範本
+├── .gitignore           # 排除機密金鑰 (.env)、通關暫存照 (wakeup.jpg) 與系統快取
+├── .env.example         # API 金鑰範本（LINE Token、圖床 Key）
 ├── README.md            # 專案說明與模組介面規範
-└── assets/              # 存放鬧鈴音效檔與 AI 模型權重檔
+└── assets/              # 存放鬧鈴音效檔 (.mp3/.wav) 與 AI 模型權重檔
 ```
 
 ---
@@ -55,43 +55,56 @@ ai-morning-alarm/
 
 ## 四、三人分工與模組介面規範
 
-為避免 Git 合併衝突並支援無樹莓派環境下的平行開發，各模組對外介面約定如下：
+為避免多人同時開發產生 Git Merge Conflict，團隊採 **「一員一檔、介面先行、軟硬解耦」** 原則。在合體上機前，成員 B 與成員 C 可直接在 Windows 筆電使用 Webcam 與假函式（Mocking）獨立測試。
 
-### 1. 成員 A — 硬體驅動 (`hardware.py`)
-* `trigger_alarm()`：啟動鬧鈴音效循環播放，並控制 SG90 馬達舉起告示牌。
-* `stop_alarm()`：停止鬧鈴音效，將 SG90 馬達復位並停止 PWM 訊號避免抖動。
-* `update_lcd(line1: str, line2: str)`：更新 1602 LCD 兩行顯示文字。
-* `get_temp_humidity() -> tuple[float, float]`：讀取並回傳 `(溫度, 濕度)`，內建讀取失敗重試機制。
+### 1. 成員 A｜硬體電路與驅動控制 (`hardware.py`)
+* `trigger_alarm() -> None`：啟動鬧鈴音效播放，並驅動伺服馬達旋轉至 `90°` 舉起起床告示牌。
+* `stop_alarm() -> None`：停止鬧鈴音效，將伺服馬達復位至 `0°`，並關閉 PWM 訊號避免馬達抖動。
+* `update_lcd(line1: str, line2: str) -> None`：更新 1602 LCD 兩行顯示文字（每行上限 16 字元）。
+* `get_temp_humidity() -> tuple[float, float]`：讀取 DHT22 溫濕度（內建失敗重試機制），回傳 `(溫度, 濕度)`，例如 `(24.5, 65.0)`。
 
-### 2. 成員 B — 邊緣 AI 視覺 (`vision_ai.py`)
+### 2. 成員 B｜邊緣 AI 視覺辨識 (`vision_ai.py`)
 * `start_challenge(mode: str, target: str) -> bool`：
-  * `mode` 為 `"pose"`（肢體動作）或 `"object"`（物品尋寶）；`target` 為指定動作或物品標籤。
-  * 任務達成時自動將當下畫面存為 `wakeup.jpg` 並回傳 `True`。
+  * **參數說明**：
+    * `mode`：`'pose'`（肢體動作）或 `'object'`（日常物品尋寶）。
+    * `target`：動作名稱（如 `'hands_up'`）或物品英文類別標籤（如 `'cup'`, `'spoon'`, `'toothbrush'`, `'toilet'`）。
+  * **執行邏輯**：開啟相機畫面進行即時推論並計算倒數秒數；達標瞬間自動將畫面儲存為根目錄下的 `wakeup.jpg` 並回傳 `True`。
 
-### 3. 成員 C — LINE 推播與主控 (`line_notifier.py` & `main.py`)
-* `send_wakeup_card(image_path: str, task_name: str, temp: float, humidity: float) -> bool`：上傳圖片取得公開 HTTPS 網址並推播 LINE Flex Message（含斷網例外保護，不影響鬧鐘解除）。
-* `main.py`：整合待機時鐘、隨機抽題、呼叫 AI 辨識、停止鬧鐘與推播打卡完整狀態機。
+### 3. 成員 C｜LINE Bot 推播與主系統整合 (`line_notifier.py` & `main.py`)
+* `send_wakeup_card(image_path: str, wakeup_time: str, task_name: str, temp: float, humidity: float) -> bool`：
+  * 將 `wakeup.jpg` 上傳至圖床取得 HTTPS 網址，並呼叫 LINE Messaging API 發送 Flex Message 早安打卡卡片（內建斷網例外保護，推播失敗不影響鬧鐘解除）。
+* `main.py`：負責系統狀態機排程、隨機抽題、串接上述三大模組與例外防呆處理。
 
 ---
 
 ## 五、環境安裝與執行步驟
 
+### 1. 下載專案至本機
 ```bash
-# 1. 下載專案至本機或 Raspberry Pi
-git clone [https://github.com/nicolehiiiiiii/ai-morning-alarm.git](https://github.com/nicolehiiiiiii/ai-morning-alarm.git)
-cd ai-morning-alarm
+git clone https://github.com/nicolehiiiiiii/ai-morning-alarm-.git
+cd ai-morning-alarm-
+```
 
-# 2. 建立並啟動虛擬環境（建議）
+### 2. 建立虛擬環境並安裝相依套件
+```bash
 python3 -m venv venv
-source venv/bin/activate      # Linux / macOS / Raspberry Pi
-# venv\Scripts\activate       # Windows
-
-# 3. 安裝共用相依套件
+source venv/bin/activate        # Windows 請改用: venv\Scripts\activate
 pip install -r requirements.txt
+```
 
-# 4. 設定環境變數（填入 LINE Channel Access Token、User ID 與圖床金鑰）
+### 3. 設定環境變數（API 金鑰）
+複製範本檔案並填入團隊共用的金鑰資訊（`.env` 已加入 `.gitignore`，不會被推送至 GitHub）：
+```bash
 cp .env.example .env
+```
+請在 `.env` 中填入以下欄位：
+* `LINE_CHANNEL_ACCESS_TOKEN`：LINE Developers Messaging API 權杖
+* `LINE_USER_ID`：接收早安打卡卡片的目標使用者 ID
+* `IMGUR_CLIENT_ID`（或 AWS S3 金鑰）：用於上傳 `wakeup.jpg` 取得公開 HTTPS 圖片網址
 
-# 5. 啟動主程式
+### 4. 啟動主程式
+```bash
 python main.py
 ```
+
+---
