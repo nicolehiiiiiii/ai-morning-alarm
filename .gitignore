@@ -1,1 +1,20 @@
+# 1. 機密金鑰（絕對不可推上 GitHub）
+.env
+.env.*
+!.env.example
 
+# 2. 系統運作產生的暫存通關照
+wakeup.jpg
+
+# 3. Python 虛擬環境與編譯快取
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 4. 開發工具與作業系統自動產生的隱藏檔
+.vscode/
+.DS_Store
+Thumbs.db
