@@ -1,3 +1,4 @@
+
 """
 hardware.py — 成員 A：硬體電路與驅動控制
 AI 晨間伸展與尋寶解鎖系統
@@ -5,7 +6,7 @@ AI 晨間伸展與尋寶解鎖系統
 對外提供的函式（給 main.py 呼叫）：
     trigger_alarm()          鬧鐘響：馬達舉牌 + 播放鬧鈴（循環）
     stop_alarm()             關鬧鐘：停止鬧鈴 + 馬達復位 + 播放成功音
-    update_lcd(l1, l2)       LCD 顯示兩行文字（每行最多 16 字，只能英數）
+    update_lcd(l1, l2, l3, l4)  LCD 顯示文字（2004：每行最多 20 字、4 行，只能英數；l3/l4 可省略）
     get_temp_humidity()      回傳 (溫度°C, 濕度%)，讀取失敗回傳 (None, None)
     get_clothing_advice(t)   (加分) 依溫度回傳英文穿衣建議，可直接丟給 LCD
     cleanup()                程式結束時釋放 GPIO
@@ -25,6 +26,8 @@ import threading
 SERVO_PIN = 18          # SG90 訊號線 → GPIO18（實體 Pin 12）
 DHT_PIN_NAME = "D4"     # DHT22 資料線 → GPIO4（實體 Pin 7）
 LCD_ADDRESS = 0x27      # 用 `i2cdetect -y 1` 查，常見 0x27 或 0x3F
+LCD_COLS = 20           # 2004 LCD = 20 字 × 4 行（換回 1602 就改成 16、2）
+LCD_ROWS = 4
 SERVO_UP_ANGLE = 90     # 舉牌角度
 SERVO_DOWN_ANGLE = 0    # 復位角度
 DHT_RETRY = 5           # DHT22 讀取失敗重試次數
@@ -54,7 +57,7 @@ except Exception as e:
 
 try:
     from RPLCD.i2c import CharLCD
-    _lcd = CharLCD("PCF8574", LCD_ADDRESS, port=1, cols=16, rows=2,
+    _lcd = CharLCD("PCF8574", LCD_ADDRESS, port=1, cols=LCD_COLS, rows=LCD_ROWS,
                    charmap="A00", auto_linebreaks=False)
     _lcd.clear()
     LCD_OK = True
@@ -80,7 +83,8 @@ try:
         os.environ.setdefault("SDL_AUDIODRIVER", "alsa")
         os.environ.setdefault("AUDIODEV", "plughw:Headphones")
     import pygame
-    pygame.mixer.init()
+    # buffer 加大，避免 CPU 忙（如 DHT22 讀取、AI 辨識）時出現 ALSA underrun 爆音
+    pygame.mixer.init(frequency=22050, size=-16, channels=1, buffer=4096)
     AUDIO_OK = True
 except Exception as e:
     print(f"[hardware] 音訊模擬模式：{e}")
@@ -149,19 +153,18 @@ def stop_alarm():
     _move_servo(SERVO_DOWN_ANGLE)
 
 
-def update_lcd(l1="", l2=""):
-    """LCD 顯示兩行。1602 只能顯示英文/數字/符號，中文會變亂碼。"""
-    l1 = str(l1)[:16].ljust(16)
-    l2 = str(l2)[:16].ljust(16)
+def update_lcd(l1="", l2="", l3="", l4=""):
+    """LCD 顯示多行（只傳兩行也可以，跟 1602 版用法相容）。
+    只能顯示英文/數字/符號，中文會變亂碼。"""
+    lines = [str(x)[:LCD_COLS].ljust(LCD_COLS) for x in (l1, l2, l3, l4)][:LCD_ROWS]
     if not LCD_OK:
-        print(f"[模擬 LCD] |{l1}|\n           |{l2}|")
+        print("[模擬 LCD]\n" + "\n".join(f"  |{x}|" for x in lines))
         return
     with _lock:  # 避免主程式和倒數同時寫 LCD 造成亂碼
         try:
-            _lcd.cursor_pos = (0, 0)
-            _lcd.write_string(l1)
-            _lcd.cursor_pos = (1, 0)
-            _lcd.write_string(l2)
+            for row, text in enumerate(lines):
+                _lcd.cursor_pos = (row, 0)
+                _lcd.write_string(text)
         except Exception as e:
             print(f"[hardware] LCD 寫入失敗：{e}")
 
@@ -187,7 +190,7 @@ def get_temp_humidity():
 
 
 def get_clothing_advice(temp):
-    """(加分功能) 依溫度給 16 字以內的英文穿衣建議。"""
+    """(加分功能) 依溫度給 16 字以內的英文穿衣建議（1602、2004 都放得下）。"""
     if temp is None:
         return "Sensor error"
     if temp < 15:
@@ -221,25 +224,25 @@ if __name__ == "__main__":
     print(f"馬達:{SERVO_OK}  LCD:{LCD_OK}  DHT22:{DHT_OK}  音訊:{AUDIO_OK}")
     try:
         print("1. LCD 測試")
-        update_lcd("Hello Team!", time.strftime("%H:%M:%S"))
+        update_lcd("Hello Team", time.strftime("%Y-%m-%d %H:%M:%S"),
+                   "Line 3 OK", "Line 4 OK")
         time.sleep(2)
 
         print("2. 溫濕度測試")
         t, h = get_temp_humidity()
         print(f"   溫度={t}°C  濕度={h}%")
-        update_lcd(f"T:{t}C H:{h}%", get_clothing_advice(t))
+        update_lcd("Temp / Humidity", f"T:{t}C  H:{h}%", get_clothing_advice(t))
         time.sleep(2)
 
         print("3. 鬧鐘觸發（馬達舉牌 + 鬧鈴）5 秒")
-        update_lcd("WAKE UP!", "Raise your hands")
+        update_lcd("WAKE UP!", "Task:", "Raise both hands", "and hold 3 sec")
         trigger_alarm()
         time.sleep(5)
 
         print("4. 鬧鐘解除（停鈴 + 馬達復位）")
         stop_alarm()
-        update_lcd("Good morning!", "Unlocked :)")
+        update_lcd("Good morning!", "Unlocked :)", time.strftime("Wake up at %H:%M"))
         time.sleep(2)
         print("=== 測試完成 ===")
     finally:
         cleanup()
-
