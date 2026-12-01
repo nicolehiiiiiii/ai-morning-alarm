@@ -74,6 +74,11 @@ except Exception as e:
     DHT_OK = False
 
 try:
+    # 新版 Pi OS 的 PipeWire 抓不到喇叭，所以讓 pygame 直接走 ALSA 的 3.5mm 耳機孔
+    # （在 Windows 筆電上不影響，pygame 會用預設音效）
+    if os.name != "nt":
+        os.environ.setdefault("SDL_AUDIODRIVER", "alsa")
+        os.environ.setdefault("AUDIODEV", "plughw:Headphones")
     import pygame
     pygame.mixer.init()
     AUDIO_OK = True
