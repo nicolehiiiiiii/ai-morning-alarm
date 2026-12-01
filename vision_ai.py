@@ -391,7 +391,29 @@ def start_challenge(mode: str, target: str) -> bool:
 # 成員 B 單機測試區
 # ==========================================
 if __name__ == "__main__":
-    # 動作類："hands_up"、"namaste"、"arms_crossed"、"squat"、"wave_hand"
-    # 物品類："bottle"、"spoon"、"toothbrush"、"toilet"、"bottle"
-    print("=== 測試：水壺尋寶 2 秒 ===")
-    print("結果：", start_challenge("object", "bottle"))
+    TESTS = {
+        "1": ("pose", "hands_up", "雙手舉高 (3秒)"),
+        "2": ("pose", "namaste", "雙手合十 (3秒)"),
+        "3": ("pose", "arms_crossed", "雙手交叉 (3秒)"),
+        "4": ("pose", "squat", "深蹲 (3下)"),
+        "5": ("pose", "wave_hand", "手揮動 (5下)"),
+        "6": ("object", "bottle", "水壺尋寶 (2秒)"),
+        "7": ("object", "toothbrush", "牙刷尋寶 (2秒)"),
+    }
+
+    while True:
+        print("\n=== 成員 B 視覺辨識測試選單 ===")
+        for key, (_, _, desc) in TESTS.items():
+            print(f"  [{key}] {desc}")
+        print("  [q] 結束測試")
+
+        choice = input("請輸入測試編號：").strip().lower()
+        if choice == "q":
+            break
+        if choice in TESTS:
+            mode, target, desc = TESTS[choice]
+            print(f"\n>>> 開始測試：{desc}（按 ESC 可中途跳出）")
+            result = start_challenge(mode, target)
+            print(f">>> 測試結果：{result}（通關時已自動更新 wakeup.jpg）")
+        else:
+            print("輸入無效，請重新選擇。")
