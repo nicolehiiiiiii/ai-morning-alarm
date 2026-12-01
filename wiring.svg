@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Noto Sans CJK TC">
+<rect width="1600" height="1000" fill="#ffffff"/>
+<text x="60" y="70" font-size="40" font-weight="700" fill="#1a1a1a">硬體接線圖</text>
+<text x="60" y="108" font-size="20" fill="#666">AI 晨間伸展與尋寶解鎖系統｜成員 A：硬體電路</text>
+<rect x="650" y="280" width="300" height="610" rx="18" fill="#1f7a4a"/>
+<rect x="748" y="305" width="104" height="500" rx="6" fill="#1b1b1b"/>
+<circle cx="775" cy="330" r="17" fill="#f08c00" stroke="#fff" stroke-width="2"/>
+<text x="775" y="335" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="825" cy="330" r="17" fill="#e5484d" stroke="#fff" stroke-width="2"/>
+<text x="825" y="335" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="775" cy="380" r="17" fill="#2f80ed" stroke="#fff" stroke-width="2"/>
+<text x="775" y="385" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="825" cy="380" r="17" fill="#e5484d" stroke="#fff" stroke-width="2"/>
+<text x="825" y="385" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="775" cy="430" r="17" fill="#2fa84f" stroke="#fff" stroke-width="2"/>
+<text x="775" y="435" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<circle cx="825" cy="430" r="17" fill="#3a3a3a" stroke="#fff" stroke-width="2"/>
+<text x="825" y="435" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<circle cx="775" cy="480" r="17" fill="#8e44ad" stroke="#fff" stroke-width="2"/>
+<text x="775" y="485" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<circle cx="825" cy="480" r="15" fill="#555"/>
+<text x="825" y="485" font-size="13" fill="#bbb" text-anchor="middle">8</text>
+<circle cx="775" cy="530" r="17" fill="#3a3a3a" stroke="#fff" stroke-width="2"/>
+<text x="775" y="535" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">9</text>
+<circle cx="825" cy="530" r="15" fill="#555"/>
+<text x="825" y="535" font-size="13" fill="#bbb" text-anchor="middle">10</text>
+<circle cx="775" cy="580" r="15" fill="#555"/>
+<text x="775" y="585" font-size="13" fill="#bbb" text-anchor="middle">11</text>
+<circle cx="825" cy="580" r="17" fill="#d4a017" stroke="#fff" stroke-width="2"/>
+<text x="825" y="585" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">12</text>
+<circle cx="775" cy="630" r="15" fill="#555"/>
+<text x="775" y="635" font-size="13" fill="#bbb" text-anchor="middle">13</text>
+<circle cx="825" cy="630" r="17" fill="#3a3a3a" stroke="#fff" stroke-width="2"/>
+<text x="825" y="635" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">14</text>
+<circle cx="775" cy="680" r="15" fill="#555"/>
+<text x="775" y="685" font-size="13" fill="#bbb" text-anchor="middle">15</text>
+<circle cx="825" cy="680" r="15" fill="#555"/>
+<text x="825" y="685" font-size="13" fill="#bbb" text-anchor="middle">16</text>
+<circle cx="775" cy="730" r="15" fill="#555"/>
+<text x="775" y="735" font-size="13" fill="#bbb" text-anchor="middle">17</text>
+<circle cx="825" cy="730" r="15" fill="#555"/>
+<text x="825" y="735" font-size="13" fill="#bbb" text-anchor="middle">18</text>
+<circle cx="775" cy="780" r="15" fill="#555"/>
+<text x="775" y="785" font-size="13" fill="#bbb" text-anchor="middle">19</text>
+<circle cx="825" cy="780" r="15" fill="#555"/>
+<text x="825" y="785" font-size="13" fill="#bbb" text-anchor="middle">20</text>
+<text x="800" y="832" font-size="16" fill="#cfe8da" text-anchor="middle">⋮ 共 40 pin（Pin 1 靠 SD 卡側）</text>
+<text x="700" y="872" font-size="22" font-weight="700" fill="#fff">Raspberry Pi 4</text>
+<rect x="925" y="758" width="45" height="40" rx="5" fill="#111"/>
+<circle cx="947" cy="778" r="9" fill="#444"/>
+<text x="985" y="764" font-size="15" fill="#555">3.5mm 音源孔</text>
+
+<path d="M 758 380 H 700 V 232" fill="none" stroke="#2f80ed" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 758 430 H 660 V 232" fill="none" stroke="#2fa84f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 842 330 H 900 V 232" fill="none" stroke="#e5484d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 842 430 H 940 V 232" fill="none" stroke="#3a3a3a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 758 330 H 709 A 9 9 0 0 1 691 330 H 669 A 9 9 0 0 1 651 330 H 520 V 630 H 432" fill="none" stroke="#f08c00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 758 480 H 560 V 680 H 432" fill="none" stroke="#8e44ad" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 758 530 H 600 V 730 H 432" fill="none" stroke="#3a3a3a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 842 380 H 931 A 9 9 0 0 1 949 380 H 1100 V 490 H 1168" fill="none" stroke="#e5484d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 842 580 H 1060 V 540 H 1168" fill="none" stroke="#d4a017" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 842 630 H 1120 V 590 H 1168" fill="none" stroke="#3a3a3a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 970 778 H 1168" fill="none" stroke="#7a7a7a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="560" y="130" width="480" height="100" rx="12" fill="#f7f7f9" stroke="#c9c9d1" stroke-width="2"/>
+<rect x="725" y="142" width="150" height="44" rx="4" fill="#2b6cb0"/>
+<text x="800" y="161" font-size="13" fill="#e6f0ff" text-anchor="middle" font-family="monospace">Hello Team</text>
+<text x="800" y="179" font-size="13" fill="#e6f0ff" text-anchor="middle" font-family="monospace">LCD test 123</text>
+<text x="580" y="166" font-size="22" font-weight="700" fill="#1a1a1a">I2C 1602 LCD</text>
+<text x="580" y="190" font-size="15" fill="#666">位址 0x27</text>
+<text x="1020" y="166" font-size="15" fill="#666" text-anchor="end">字看不到</text>
+<text x="1020" y="188" font-size="15" fill="#666" text-anchor="end">→ 轉背後可變電阻</text>
+<rect x="652" y="224" width="16" height="12" fill="#888"/>
+<text x="660" y="216" font-size="14" font-weight="700" fill="#333" text-anchor="middle">SCL</text>
+<rect x="692" y="224" width="16" height="12" fill="#888"/>
+<text x="700" y="216" font-size="14" font-weight="700" fill="#333" text-anchor="middle">SDA</text>
+<rect x="892" y="224" width="16" height="12" fill="#888"/>
+<text x="900" y="216" font-size="14" font-weight="700" fill="#333" text-anchor="middle">VCC</text>
+<rect x="932" y="224" width="16" height="12" fill="#888"/>
+<text x="940" y="216" font-size="14" font-weight="700" fill="#333" text-anchor="middle">GND</text>
+<text x="645" y="262" font-size="13" fill="#2fa84f" font-weight="700" text-anchor="end">Pin 5</text>
+<text x="695" y="262" font-size="13" fill="#2f80ed" font-weight="700" text-anchor="end">Pin 3</text>
+<text x="905" y="262" font-size="13" fill="#e5484d" font-weight="700" text-anchor="start">Pin 2</text>
+<text x="955" y="262" font-size="13" fill="#3a3a3a" font-weight="700" text-anchor="start">Pin 6</text>
+<rect x="130" y="530" width="300" height="260" rx="14" fill="#f7f7f9" stroke="#c9c9d1" stroke-width="2"/>
+<text x="150" y="568" font-size="24" font-weight="700" fill="#1a1a1a">DHT22</text>
+<text x="150" y="594" font-size="16" fill="#666">溫濕度感測器</text>
+<rect x="424" y="624" width="12" height="12" fill="#888"/>
+<text x="412" y="635" font-size="15" fill="#333" text-anchor="end">VCC ← Pin 1（3.3V）</text>
+<rect x="424" y="674" width="12" height="12" fill="#888"/>
+<text x="412" y="685" font-size="15" fill="#333" text-anchor="end">DATA ← Pin 7（GPIO4）</text>
+<rect x="424" y="724" width="12" height="12" fill="#888"/>
+<text x="412" y="735" font-size="15" fill="#333" text-anchor="end">GND ← Pin 9</text>
+<text x="150" y="772" font-size="14" fill="#c0392b">⚠ 接 3.3V，不要接 5V</text>
+<rect x="1170" y="380" width="330" height="250" rx="14" fill="#f7f7f9" stroke="#c9c9d1" stroke-width="2"/>
+<text x="1190" y="418" font-size="24" font-weight="700" fill="#1a1a1a">SG90 伺服馬達</text>
+<text x="1190" y="444" font-size="16" fill="#666">舉起「起床告示牌」</text>
+<rect x="1164" y="484" width="12" height="12" fill="#888"/>
+<text x="1188" y="495" font-size="15" fill="#333">紅 VCC ← Pin 4（5V）</text>
+<rect x="1164" y="534" width="12" height="12" fill="#888"/>
+<text x="1188" y="545" font-size="15" fill="#333">橘 訊號 ← Pin 12（GPIO18）</text>
+<rect x="1164" y="584" width="12" height="12" fill="#888"/>
+<text x="1188" y="595" font-size="15" fill="#333">棕 GND ← Pin 14</text>
+<rect x="1170" y="720" width="330" height="120" rx="14" fill="#f7f7f9" stroke="#c9c9d1" stroke-width="2"/>
+<text x="1190" y="758" font-size="24" font-weight="700" fill="#1a1a1a">3.5mm 有源喇叭</text>
+<text x="1190" y="784" font-size="16" fill="#666">插 Pi 耳機孔，另接 USB 供電</text>
+<text x="60" y="880" font-size="18" font-weight="700" fill="#1a1a1a">線色說明</text>
+<line x1="60" y1="915" x2="94" y2="915" stroke="#e5484d" stroke-width="6" stroke-linecap="round"/>
+<text x="104" y="921" font-size="16" fill="#333">5V 電源</text>
+<line x1="210" y1="915" x2="244" y2="915" stroke="#f08c00" stroke-width="6" stroke-linecap="round"/>
+<text x="254" y="921" font-size="16" fill="#333">3.3V 電源</text>
+<line x1="360" y1="915" x2="394" y2="915" stroke="#3a3a3a" stroke-width="6" stroke-linecap="round"/>
+<text x="404" y="921" font-size="16" fill="#333">GND 接地</text>
+<line x1="510" y1="915" x2="544" y2="915" stroke="#2f80ed" stroke-width="6" stroke-linecap="round"/>
+<text x="554" y="921" font-size="16" fill="#333">I2C SDA</text>
+<line x1="60" y1="953" x2="94" y2="953" stroke="#2fa84f" stroke-width="6" stroke-linecap="round"/>
+<text x="104" y="959" font-size="16" fill="#333">I2C SCL</text>
+<line x1="210" y1="953" x2="244" y2="953" stroke="#8e44ad" stroke-width="6" stroke-linecap="round"/>
+<text x="254" y="959" font-size="16" fill="#333">GPIO4 資料</text>
+<line x1="360" y1="953" x2="394" y2="953" stroke="#d4a017" stroke-width="6" stroke-linecap="round"/>
+<text x="404" y="959" font-size="16" fill="#333">GPIO18 PWM</text>
+<line x1="510" y1="953" x2="544" y2="953" stroke="#7a7a7a" stroke-width="6" stroke-linecap="round"/>
+<text x="554" y="959" font-size="16" fill="#333">音源線</text>
+<text x="1500" y="920" font-size="16" fill="#555" text-anchor="end">所有元件的 GND 都要共地　｜　接線前先拔電源</text>
+<text x="1500" y="950" font-size="16" fill="#555" text-anchor="end">I2C 需先在 raspi-config 啟用</text>
+</svg>
