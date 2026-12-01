@@ -362,7 +362,7 @@ def start_challenge(mode: str, target: str) -> bool:
     :param mode: "pose" 或 "object"
     :param target:
         - mode="pose" 支援: "hands_up", "namaste", "arms_crossed", "squat", "wave_hand"
-        - mode="object" 支援: "cup", "spoon", "toothbrush", "toilet" 等 COCO 標籤
+        - mode="object" 支援: "bottle", "spoon", "toothbrush", "toilet" 等 COCO 標籤
     :return: 通關回傳 True 並自動儲存 wakeup.jpg
     """
     cap = cv2.VideoCapture(0)
@@ -392,6 +392,6 @@ def start_challenge(mode: str, target: str) -> bool:
 # ==========================================
 if __name__ == "__main__":
     # 動作類："hands_up"、"namaste"、"arms_crossed"、"squat"、"wave_hand"
-    # 物品類："cup"、"spoon"、"toothbrush"、"toilet"、"bottle"
-    print("=== 測試：手揮動 5 下 ===")
-    print("結果：", start_challenge("pose", "wave_hand"))
+    # 物品類："bottle"、"spoon"、"toothbrush"、"toilet"、"bottle"
+    print("=== 測試：水壺尋寶 2 秒 ===")
+    print("結果：", start_challenge("object", "bottle"))
