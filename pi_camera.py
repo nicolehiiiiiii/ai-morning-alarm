@@ -19,6 +19,7 @@ import threading
 import time
 
 import cv2
+from pi_camera import open_camera
 import numpy as np
 
 
