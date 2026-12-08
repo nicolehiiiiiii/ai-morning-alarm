@@ -98,6 +98,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 請在 `.env` 中填入以下欄位：
+* `ALARM_TIME`：鬧鐘時間，使用 24 小時制 `HH:MM`，預設為 `07:30`
 * `LINE_CHANNEL_ACCESS_TOKEN`：LINE Developers Messaging API 權杖
 * `LINE_USER_ID`：接收早安打卡卡片的目標使用者 ID
 * `IMGUR_CLIENT_ID`（或 AWS S3 金鑰）：用於上傳 `wakeup.jpg` 取得公開 HTTPS 圖片網址

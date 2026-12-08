@@ -1,4 +1,7 @@
 opencv-python
 mediapipe
 ultralytics
+boto3
+requests
+python-dotenv
 
