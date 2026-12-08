@@ -285,7 +285,7 @@ def _run_pose_challenge(cap, target: str) -> bool:
 # 模態 B：日常物品尋寶辨識（維持 2 秒）
 # ==========================================
 def _run_object_challenge(
-    cap, target: str, hold_seconds: float = 2.0, conf_threshold: float = 0.5
+    cap, target: str, hold_seconds: float = 2.0, conf_threshold: float = 0.4
 ) -> bool:
     start_hold_time = None
 
@@ -362,7 +362,7 @@ def start_challenge(mode: str, target: str) -> bool:
     :param mode: "pose" 或 "object"
     :param target:
         - mode="pose" 支援: "hands_up", "namaste", "arms_crossed", "squat", "wave_hand"
-        - mode="object" 支援: "bottle", "spoon", "toothbrush", "toilet" 等 COCO 標籤
+        - mode="object" 支援: "bottle", "toothbrush", "book", "spoon" 等 COCO 標籤
     :return: 通關回傳 True 並自動儲存 wakeup.jpg
     """
     cap = cv2.VideoCapture(0)
@@ -399,6 +399,7 @@ if __name__ == "__main__":
         "5": ("pose", "wave_hand", "手揮動 (5下)"),
         "6": ("object", "bottle", "水壺尋寶 (2秒)"),
         "7": ("object", "toothbrush", "牙刷尋寶 (2秒)"),
+        "8": ("object", "book", "書本尋寶 (2秒)"),
     }
 
     while True:
