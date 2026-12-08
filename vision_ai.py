@@ -1,7 +1,11 @@
 import math
 import os
+import threading
 import time
 import urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import ThreadingMixIn
+
 import cv2
 import mediapipe as mp
 from mediapipe.tasks import python
@@ -11,19 +15,24 @@ from ultralytics import YOLO
 # ==========================================
 # 模型路徑與自動下載設定
 # ==========================================
-os.makedirs("assets", exist_ok=True)
-POSE_MODEL_PATH = os.path.join("assets", "pose_landmarker_lite.task")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ASSETS_DIR = os.path.join(BASE_DIR, "assets")
+os.makedirs(ASSETS_DIR, exist_ok=True)
+
+POSE_MODEL_PATH = os.path.join(ASSETS_DIR, "pose_landmarker_lite.task")
 POSE_MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/"
     "pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"
 )
+WAKEUP_PHOTO_PATH = os.path.join(BASE_DIR, "wakeup.jpg")
 
 if not os.path.exists(POSE_MODEL_PATH):
     print("正在下載 MediaPipe Pose 模型至 assets/ ...")
     urllib.request.urlretrieve(POSE_MODEL_URL, POSE_MODEL_PATH)
 
 # 優先載入 assets/ 內的模型，若不存在則自動下載至根目錄
-YOLO_PATH = "assets/yolov8n.pt" if os.path.exists("assets/yolov8n.pt") else "yolov8n.pt"
+local_yolo = os.path.join(ASSETS_DIR, "yolov8n.pt")
+YOLO_PATH = local_yolo if os.path.exists(local_yolo) else "yolov8n.pt"
 yolo_model = YOLO(YOLO_PATH)
 
 # MediaPipe 33 個骨架關鍵點索引
@@ -49,7 +58,97 @@ POSE_INSTRUCTIONS = {
     "wave_hand": "Raise one hand & Wave left-right 5 times",
 }
 
+# 判斷目前環境是否有桌面視窗可顯示 cv2.imshow（Windows 或有接螢幕的 Linux 桌面）
+HAS_DISPLAY = (os.name == "nt") or bool(os.environ.get("DISPLAY"))
 
+
+# ==========================================
+# 網頁即時畫面串流伺服器（供電腦瀏覽器同步觀看）
+# ==========================================
+_latest_jpeg = None
+_stream_lock = threading.Lock()
+_stream_started = False
+
+
+def _update_stream_frame(frame) -> None:
+    """將處理後的畫面壓縮為 JPEG 供網頁串流讀取"""
+    global _latest_jpeg
+    ret, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 70])
+    if ret:
+        with _stream_lock:
+            _latest_jpeg = buf.tobytes()
+
+
+class _StreamHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            html = (
+                "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+                "<title>AI Morning Alarm - Live Camera</title></head>"
+                "<body style='background:#111;color:#fff;text-align:center;font-family:sans-serif;margin:20px;'>"
+                "<h2>AI Morning Alarm - Live Camera</h2>"
+                "<p style='color:#aaa;'>即時同步辨識畫面（鬧鐘觸發時自動更新）</p>"
+                "<img src='/stream' style='max-width:95%;border:2px solid #00ff88;border-radius:8px;'/>"
+                "</body></html>"
+            )
+            self.wfile.write(html.encode("utf-8"))
+        elif self.path == "/stream":
+            self.send_response(200)
+            self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+            self.end_headers()
+            try:
+                while True:
+                    with _stream_lock:
+                        jpg = _latest_jpeg
+                    if jpg is not None:
+                        self.wfile.write(
+                            b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpg + b"\r\n"
+                        )
+                    time.sleep(0.05)  # 約 20 FPS
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+        else:
+            self.send_response(404)
+            self.end_headers()
+
+    def log_message(self, format, *args):
+        pass  # 關閉每次 HTTP 連線的終端機洗版訊息
+
+
+class _ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
+    daemon_threads = True
+
+
+def _ensure_stream_server(port: int = 8080) -> None:
+    """啟動背景 MJPEG 串流伺服器（僅啟動一次）"""
+    global _stream_started
+    if _stream_started:
+        return
+    try:
+        server = _ThreadedHTTPServer(("0.0.0.0", port), _StreamHandler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        _stream_started = True
+        print(f"📺 鏡頭同步串流已啟動！電腦與樹莓派連同一個 Wi-Fi 後，開啟：http://<樹莓派IP>:{port}")
+    except OSError as e:
+        print(f"[vision_ai] 串流伺服器啟動失敗（Port {port} 可能被佔用）：{e}")
+
+
+def _show_frame_safe(frame) -> bool:
+    """同步更新網頁串流，若有螢幕則顯示視窗並偵測 ESC 鍵"""
+    _update_stream_frame(frame)
+    if HAS_DISPLAY:
+        cv2.imshow("AI Morning Alarm - Vision Unlock", frame)
+        if cv2.waitKey(1) & 0xFF == 27:
+            return True
+    return False
+
+
+# ==========================================
+# 幾何計算與骨架繪製工具
+# ==========================================
 def _calc_angle(a, b, c) -> float:
     """計算三點夾角（以 b 為頂點，回傳 0~180 度）"""
     radians = math.atan2(c.y - b.y, c.x - b.x) - math.atan2(a.y - b.y, a.x - b.x)
@@ -195,7 +294,6 @@ def _run_pose_challenge(cap, target: str) -> bool:
                             active_wr, active_sh = r_wr, r_sh
 
                         if active_wr is not None:
-                            # 判斷手腕在該側肩膀的左邊或右邊
                             if active_wr.x < active_sh.x - margin:
                                 if stage == "right":
                                     rep_count += 1
@@ -205,7 +303,6 @@ def _run_pose_challenge(cap, target: str) -> bool:
                                     rep_count += 1
                                 stage = "right"
                         else:
-                            # 手放下時重置擺動方向，避免放下瞬間誤算次數
                             stage = None
 
                 cv2.putText(
@@ -228,7 +325,8 @@ def _run_pose_challenge(cap, target: str) -> bool:
                 )
 
                 if rep_count >= target_reps:
-                    cv2.imwrite("wakeup.jpg", clean_frame)
+                    _update_stream_frame(frame)
+                    cv2.imwrite(WAKEUP_PHOTO_PATH, clean_frame)
                     return True
 
             # ------------------------------------------
@@ -260,7 +358,8 @@ def _run_pose_challenge(cap, target: str) -> bool:
                         3,
                     )
                     if elapsed >= hold_seconds:
-                        cv2.imwrite("wakeup.jpg", clean_frame)
+                        _update_stream_frame(frame)
+                        cv2.imwrite(WAKEUP_PHOTO_PATH, clean_frame)
                         return True
                 else:
                     start_hold_time = None
@@ -274,8 +373,7 @@ def _run_pose_challenge(cap, target: str) -> bool:
                         2,
                     )
 
-            cv2.imshow("AI Morning Alarm - Vision Unlock", frame)
-            if cv2.waitKey(1) & 0xFF == 27:
+            if _show_frame_safe(frame):
                 break
 
     return False
@@ -335,7 +433,8 @@ def _run_object_challenge(
             )
 
             if elapsed >= hold_seconds:
-                cv2.imwrite("wakeup.jpg", clean_frame)
+                _update_stream_frame(frame)
+                cv2.imwrite(WAKEUP_PHOTO_PATH, clean_frame)
                 return True
         else:
             start_hold_time = None
@@ -349,8 +448,7 @@ def _run_object_challenge(
                 2,
             )
 
-        cv2.imshow("AI Morning Alarm - Vision Unlock", frame)
-        if cv2.waitKey(1) & 0xFF == 27:
+        if _show_frame_safe(frame):
             break
 
     return False
@@ -365,6 +463,8 @@ def start_challenge(mode: str, target: str) -> bool:
         - mode="object" 支援: "bottle", "toothbrush", "book", "spoon" 等 COCO 標籤
     :return: 通關回傳 True 並自動儲存 wakeup.jpg
     """
+    _ensure_stream_server(8080)
+
     cap = cv2.VideoCapture(0)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
@@ -382,7 +482,8 @@ def start_challenge(mode: str, target: str) -> bool:
             raise ValueError(f"不支援的解鎖模式: {mode}")
     finally:
         cap.release()
-        cv2.destroyAllWindows()
+        if HAS_DISPLAY:
+            cv2.destroyAllWindows()
 
     return success
 
@@ -414,8 +515,8 @@ if __name__ == "__main__":
             break
         if choice in TESTS:
             mode, target, desc = TESTS[choice]
-            print(f"\n>>> 開始測試：{desc}（按 ESC 可中途跳出）")
+            print(f"\n>>> 開始測試：{desc}（有視窗時按 ESC 可中途跳出）")
             result = start_challenge(mode, target)
-            print(f">>> 測試結果：{result}（通關時已自動更新 wakeup.jpg）")
+            print(f">>> 測試結果：{result}（通關時已自動更新 {WAKEUP_PHOTO_PATH}）")
         else:
             print("輸入無效，請重新選擇。")
