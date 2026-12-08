@@ -6,24 +6,28 @@ load_dotenv()
 
 LINE_TOKEN = os.getenv("LINE_CHANNEL_ACCESS_TOKEN")
 LINE_USER_ID = os.getenv("LINE_USER_ID")
-IMGUR_CLIENT_ID = os.getenv("IMGUR_CLIENT_ID")
 
 
-def _upload_to_imgur(image_path: str) -> str | None:
-    """將本地通關照上傳至 Imgur，回傳公開 HTTPS 網址"""
-    if not IMGUR_CLIENT_ID or not os.path.exists(image_path):
+def _upload_image_free(image_path: str) -> str | None:
+    """免申請帳號與金鑰，將本地通關照上傳至 Catbox 取得公開 HTTPS 網址"""
+    if not os.path.exists(image_path):
+        print(f"[LINE Notifier] 找不到照片檔案: {image_path}")
         return None
     try:
-        headers = {"Authorization": f"Client-ID {IMGUR_CLIENT_ID}"}
         with open(image_path, "rb") as img_file:
             res = requests.post(
-                "https://api.imgur.com/3/image",
-                headers=headers,
-                files={"image": img_file},
-                timeout=10,
+                "https://catbox.moe/user/api.php",
+                data={"reqtype": "fileupload"},
+                files={"fileToUpload": img_file},
+                timeout=15,
             )
         res.raise_for_status()
-        return res.json()["data"]["link"]
+        image_url = res.text.strip()
+        if image_url.startswith("https://"):
+            print(f"[LINE Notifier] 照片上傳成功: {image_url}")
+            return image_url
+        print(f"[LINE Notifier] 圖床回傳非網址內容: {image_url}")
+        return None
     except Exception as e:
         print(f"[LINE Notifier] 圖床上傳失敗: {e}")
         return None
@@ -41,7 +45,7 @@ def send_wakeup_card(
         print("[LINE Notifier] 缺少 LINE 環境變數設定")
         return False
 
-    image_url = _upload_to_imgur(image_path)
+    image_url = _upload_image_free(image_path)
     # 若圖床上傳失敗，改用預設替代圖片網址，確保 Flex Message 仍可發送
     hero_url = image_url or "https://via.placeholder.com/800x600.png?text=Wake+Up+Success"
 
