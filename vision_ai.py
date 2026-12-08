@@ -400,6 +400,7 @@ if __name__ == "__main__":
         "6": ("object", "bottle", "水壺尋寶 (2秒)"),
         "7": ("object", "toothbrush", "牙刷尋寶 (2秒)"),
         "8": ("object", "book", "書本尋寶 (2秒)"),
+        "9": ("object", "spoon", "湯匙尋寶 (2秒)"),
     }
 
     while True:
