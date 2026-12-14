@@ -21,10 +21,10 @@ TASKS = (
     ("pose", "arms_crossed", "雙手交叉", "Cross both arms"),
     ("pose", "squat", "深蹲 3 下", "Do 3 squats"),
     ("pose", "wave_hand", "揮手 5 次", "Wave your hand 5 times"),
-    ("object", "bottle", "尋找水瓶", "Find a bottle"),
+    #("object", "bottle", "尋找水瓶", "Find a bottle"),
     ("object", "toothbrush", "尋找牙刷", "Find a toothbrush"),
     ("object", "book", "尋找書本", "Find a book"),
-    ("object", "spoon", "尋找湯匙", "Find a spoon"),
+    #("object", "spoon", "尋找湯匙", "Find a spoon"),
 )
 
 
